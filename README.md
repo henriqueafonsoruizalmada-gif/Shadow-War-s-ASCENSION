@@ -14,3 +14,9 @@ As atividades reaparecem diariamente à meia-noite de Brasília. Pesos 1, 2 e 3 
 Apenas JPEG e PNG estáticos até 10 MB, 25 MP e lado mínimo de 480 px. Conferência de extensão, tipo declarado, assinatura, fim de arquivo, decodificação, contraste, entropia, alguns sinais EXIF, OCR auxiliar, SHA-256 e similaridade visual. Vídeos e documentos não são aceitos nem analisados internamente. As heurísticas podem falhar, inclusive em montagens e conteúdo gerado por IA. O OCR não decide a aprovação.
 
 SQLite local em missoes.sqlite. Foto reduzida para revisão, removida do registro após decisão ou no próximo acesso após virar o dia. Impressões digitais de provas aprovadas persistem. A remoção lógica não garante apagamento físico. Proteja o diretório. Quem controla o computador também controla a revisão e o banco. Não exponha a aplicação na rede sem autenticação, isolamento de contas, controle de acesso e limitação de tráfego.
+
+## Análise automática local
+
+Antes de iniciar o servidor em Linux x86-64, execute `bash instalar-visao.sh` para instalar llama.cpp e Qwen3-VL-2B-Instruct Q8 em .vision (cerca de 2,4 GB). O modelo recebe a foto e o título, sem o código esperado. O servidor compara a transcrição e exige confirmação visual da tarefa. Aprovações automáticas creditam o saldo sem revisão humana. A inferência é probabilística e pode errar, inclusive diante de instruções maliciosas na imagem. Não use para prêmios de valor real.
+
+O prazo de 100 segundos começa após o upload. Uma análise por vez. Falta do modelo, falha, dúvida ou estouro de prazo encaminham a prova para revisão humana, sem prazo garantido. A interface consulta o status a cada três segundos e permite substituir a prova pendente. A revisão manual descrita acima aplica-se aos casos inconclusivos.

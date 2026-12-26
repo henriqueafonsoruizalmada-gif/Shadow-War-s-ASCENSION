@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 with tempfile.TemporaryDirectory() as folder:
     os.environ['DB']=folder+'/test.sqlite'
     import app
+    app.vision.verify=lambda *args: "Inconclusivo"
     client=TestClient(app.app,headers={'X-Shadow':'1'})
     def upload(n,b):
         return client.post(f'/api/{n}/proof',content=b,headers={'Content-Type':'image/jpeg','X-File':'a.jpg'})
@@ -28,6 +29,16 @@ with tempfile.TemporaryDirectory() as folder:
         app.moderate(i,h,True)
         assert upload(i,data).is_error
         assert state()['total']==sum(range(i+1))*10
+    def timeout(*args): raise TimeoutError
+    for n,check in [(4,timeout),(5,lambda *args:None)]:
+        app.vision.verify=check
+        client.post("/api/tasks",json={"title":str(n),"weight":2})
+        client.post(f"/api/{n}/code")
+        out=io.BytesIO()
+        Image.effect_noise((510,510),70).save(out,"JPEG")
+        assert upload(n,out.getvalue()).is_success
+        assert state()["tasks"][-1]["state"]==("pending" if n==4 else "ok")
+        if n==4: assert client.post("/api/4/retry").is_success
     app.day=lambda:'2030-01-01'
-    assert state()['total']==60 and not any(t['state'] for t in state()['tasks'])
+    assert state()['total']==80 and not any(t['state'] for t in state()['tasks'])
     print('OK')

@@ -26,18 +26,32 @@ async function render(){
  if(!list.length)$('rows').textContent=past?'Nenhuma recompensa recebida.':'Adicione sua primeira missão para começar.'
  for(const t of list){
  const row=document.createElement('button')
- row.className='row';row.disabled=past||!!t.state
+ row.className='row';row.disabled=past||['checking','ok'].includes(t.state)
  row.innerHTML='<span></span><small></small><b></b><i>✦</i>'
  row.firstChild.textContent=t.title
- row.children[1].textContent=past?t.date.split('-').reverse().join('/'):('Peso '+t.weight+' · '+({pending:'Em revisão',ok:'✓ Concluída'}[t.state]||'Enviar foto'))
+ row.children[1].textContent=past?t.date.split('-').reverse().join('/'):('Peso '+t.weight+' · '+({checking:'Analisando…',pending:'Revisão manual',ok:'✓ Concluída'}[t.state]||'Enviar foto'))
  row.children[2].textContent='+'+t.weight*10
  row.onclick=run(async()=>{
+ if(t.state==='pending'){
+ if(!confirm('Remover a foto em revisão e enviar outra?'))return
+ await api('/'+t.id+'/retry','')
+ }
  const x=await api('/'+t.id+'/code','')
  current=t.id;$('pin').textContent=x.code;$('subject').textContent=t.title
  $('limit').textContent='Válido até '+new Date(x.expires*1000).toLocaleTimeString('pt-BR')
  $('file').value='';$('preview').hidden=true;modal.showModal()
  })
  $('rows').append(row)
+ if(t.state==='pending'){
+ const note=document.createElement('p')
+ note.textContent=t.note+' Clique na missão para substituir a foto ou aguarde o revisor.'
+ $('rows').append(note)
+ }
+ if(t.state==='checking'){
+ const note=document.createElement('p')
+ note.textContent='Verificando a foto e a atividade. Limite de 100 segundos.'
+ $('rows').append(note)
+ }
  }
 }
 $('create').onsubmit=run(async()=>{await api('/tasks',JSON.stringify({title:$('title').value,weight:+$('weight').value}),{'Content-Type':'application/json'});$('title').value='';await render()})
@@ -51,7 +65,7 @@ $('send').onclick=run(async()=>{
  if(sending)return
  sending=true;$('send').textContent='Verificando…'
  try{await api('/'+current+'/proof',f,{'X-File':'foto.'+f.name.split('.').pop().replace(/[^a-z0-9]/gi,'')});modal.close();await render()}
- finally{sending=false;$('send').textContent='Enviar para revisão'}
+ finally{sending=false;$('send').textContent='Enviar foto'}
 })
 run(render)()
-setInterval(()=>{if(!modal.open&&!document.hidden)render().catch(()=>{})},15000)
+setInterval(()=>{if(!modal.open&&!document.hidden)render().catch(()=>{})},3000)
