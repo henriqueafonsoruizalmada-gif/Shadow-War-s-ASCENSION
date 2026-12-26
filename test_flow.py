@@ -1,0 +1,33 @@
+import io, os, tempfile
+from PIL import Image
+from fastapi.testclient import TestClient
+with tempfile.TemporaryDirectory() as folder:
+    os.environ['DB']=folder+'/test.sqlite'
+    import app
+    client=TestClient(app.app,headers={'X-Shadow':'1'})
+    def upload(n,b):
+        return client.post(f'/api/{n}/proof',content=b,headers={'Content-Type':'image/jpeg','X-File':'a.jpg'})
+    def state():
+        return client.get('/api').json()
+    for i in range(1,4):
+        assert client.post('/api/tasks',json={'title':str(i),'weight':i}).is_success
+        assert upload(i,b'').is_error
+        assert client.post(f'/api/{i}/code').is_success
+        assert upload(i,b'%PDF').is_error
+        assert upload(i,b'\x00\x00\x00\x18ftypmp42').is_error
+        if i>1:
+            assert upload(i,data).is_error
+        out=io.BytesIO()
+        Image.effect_noise((520,520),80).save(out,'JPEG')
+        data=out.getvalue()
+        res=upload(i,data)
+        assert res.is_success,res.text
+        assert state()['total']==sum(range(i))*10
+        with app.database() as c:
+            h=c.execute("select digest from proofs where task=?",(i,)).fetchone()[0]
+        app.moderate(i,h,True)
+        assert upload(i,data).is_error
+        assert state()['total']==sum(range(i+1))*10
+    app.day=lambda:'2030-01-01'
+    assert state()['total']==60 and not any(t['state'] for t in state()['tasks'])
+    print('OK')
