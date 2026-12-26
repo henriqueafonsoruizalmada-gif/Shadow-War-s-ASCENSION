@@ -12,11 +12,12 @@ function run(action){
 }
 async function render(){
  const data=await api(''), list=past?await api('/history'):data.tasks
+ if(location.hash==="#deck"){$("balance").textContent=data.total;return}
  $('balance').textContent=data.total
  $('board').hidden=past
  $('quests').classList.toggle('on',!past)
  $('history').classList.toggle('on',past)
- document.querySelector('h1').textContent=past?'Histórico':'Missões diárias'
+ document.querySelector('#missions h1').textContent=past?'Histórico':'Missões diárias'
  $('subtitle').textContent=past?'Suas recompensas aprovadas.':'Selecione uma missão e envie uma foto para conquistar moedas.'
  const done=list.filter(t=>t.state==='ok').length
  $('counter').textContent=done+' de '+list.length+' concluídas'

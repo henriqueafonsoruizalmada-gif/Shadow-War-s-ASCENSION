@@ -41,4 +41,11 @@ with tempfile.TemporaryDirectory() as folder:
         if n==4: assert client.post("/api/4/retry").is_success
     app.day=lambda:'2030-01-01'
     assert state()['total']==80 and not any(t['state'] for t in state()['tasks'])
+
+    for cards in [[0,1,2,3,4,5,6,7],[1]*7,[22]+[None]*6]:
+        assert client.post('/api/deck',json={'slots':cards}).is_error
+    cards=[21,None,4,5,2,1,0]
+    assert client.post('/api/deck',json={'slots':cards}).is_success
+    assert client.get('/api/deck').json()['slots']==cards
+    assert state()['total']==80
     print('OK')

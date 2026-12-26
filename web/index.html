@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>Shadow War’s • Missões</title><link rel=stylesheet href=/web/style.css>
-<header><strong><svg viewBox="0 0 44 48" width="38" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 6L22 2L41 6V24Q40 34 22 46Q4 34 3 24Z"/><path fill="currentColor" d="M9 14L17 21L22 10L27 21L35 14L31 27H13ZM14 29H30L22 37Z"/></svg>Shadow War’s</strong><nav><button id=quests class=on>Missões</button><button id=history>Histórico</button></nav><span class=wallet aria-label="Saldo de moedas"><i>✦</i><b id=balance>0</b></span></header>
-<main><div class=crest>◆</div><h1>Missões diárias</h1><p id=subtitle>Conclua atividades e conquiste moedas.</p>
+<header><strong><svg viewBox="0 0 44 48" width="38" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 6L22 2L41 6V24Q40 34 22 46Q4 34 3 24Z"/><path fill="currentColor" d="M9 14L17 21L22 10L27 21L35 14L31 27H13ZM14 29H30L22 37Z"/></svg>Shadow War’s</strong><nav><button id=quests class=on>Missões</button><button id=cards>Deck e loja</button><button id=history>Histórico</button></nav><span class=wallet aria-label="Saldo de moedas"><i>✦</i><b id=balance>0</b></span></header>
+<main id=missions><div class=crest>◆</div><h1>Missões diárias</h1><p id=subtitle>Conclua atividades e conquiste moedas.</p>
 <section>
 <div id=board>
 <div class=line><span id=counter>Progresso de hoje</span><small id=clock></small></div><progress id=meter value=0 max=1></progress>
@@ -8,4 +8,4 @@
 </div><div id=rows></div><p role=status id=message></p>
 </section><footer>◇ &nbsp; As missões se renovam à meia-noite, no horário de Brasília.</footer></main>
 <dialog><button id=close aria-label=Fechar>×</button><h2 id=subject></h2><p>Escreva este código em papel e fotografe-o junto ao resultado da atividade.</p><h2 id=pin></h2><small id=limit></small><p>JPG ou PNG de até 10 MB. Evite dados pessoais. Análise automática local em até 100 segundos após o envio. Casos inconclusivos seguem para revisão manual.</p><input type=file id=file accept="image/jpeg,image/png"><img id=preview hidden alt="Foto selecionada"><p id=error role=alert></p><button class=gold id=send>Enviar foto</button></dialog>
-<script src=/web/ui.js></script></html>
+<link rel=stylesheet href=/web/deck.css><main id=collection hidden><section><div class=line><h2>Deck de batalha</h2><b id=count></b></div><div id=slots></div><div id=hint role=status></div></section><section><div class=line><h2>Loja</h2><small>22 cartas liberadas</small></div><div id=filters><button class=on>Todas</button><button>Unidades</button><button>Feitiços</button></div><div id=shop></div></section></main><dialog id=detail></dialog><script src=/web/ui.js></script><script src=/web/deck.js></script></html>

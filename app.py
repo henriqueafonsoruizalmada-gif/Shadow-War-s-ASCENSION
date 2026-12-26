@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictInt
 from PIL import Image, ImageOps, ImageStat
 
 WEB = Path(__file__).parent / 'web'
@@ -35,6 +35,7 @@ def database():
 
 with sqlite3.connect(DB) as init:
     init.executescript("""
+    create table if not exists deck(slot integer primary key check(slot between 0 and 6),card integer unique check(card between 0 and 21));
     create table if not exists tasks(id integer primary key,title text,weight integer check(weight between 1 and 3),norm text unique,code text,expires integer,attempts integer default 0);
     create table if not exists proofs(task integer,date text,state text,digest text unique,pattern text,photo blob,note text, primary key(task,date));
     """)
@@ -192,3 +193,25 @@ def retry(i:int):
     with database() as c:
         require(c.execute("delete from proofs where task=? and date=? and state='pending'",(i,day())).rowcount,'Atualize a missão.',409)
     return dashboard()
+
+class Deck(BaseModel):
+    slots: list[StrictInt | None] = Field(min_length=7, max_length=7, strict=True)
+
+@app.get('/api/deck')
+def get_deck():
+    slots = [None] * 7
+    with database() as c:
+        for index, card in c.execute('select slot,card from deck'):
+            slots[index] = card
+    return {'slots': slots}
+
+@app.post('/api/deck')
+def save_deck(deck: Deck):
+    cards = [n for n in deck.slots if n is not None]
+    require(len(set(cards)) == len(cards) and all(0 <= n < 22 for n in cards),
+            'Selecione cartas diferentes da loja.')
+    with database() as c:
+        c.execute('delete from deck')
+        c.executemany('insert into deck values (?,?)',
+                      [(i,n) for i,n in enumerate(deck.slots) if n is not None])
+    return deck

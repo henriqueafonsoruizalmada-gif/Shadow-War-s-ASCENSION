@@ -20,3 +20,7 @@ SQLite local em missoes.sqlite. Foto reduzida para revisão, removida do registr
 Antes de iniciar o servidor em Linux x86-64, execute `bash instalar-visao.sh` para instalar llama.cpp e Qwen3-VL-2B-Instruct Q8 em .vision (cerca de 2,4 GB). O modelo recebe a foto e o título, sem o código esperado. O servidor compara a transcrição e exige confirmação visual da tarefa. Aprovações automáticas creditam o saldo sem revisão humana. A inferência é probabilística e pode errar, inclusive diante de instruções maliciosas na imagem. Não use para prêmios de valor real.
 
 O prazo de 100 segundos começa após o upload. Uma análise por vez. Falta do modelo, falha, dúvida ou estouro de prazo encaminham a prova para revisão humana, sem prazo garantido. A interface consulta o status a cada três segundos e permite substituir a prova pendente. A revisão manual descrita acima aplica-se aos casos inconclusivos.
+
+## Deck e loja
+
+Abra /#deck e escolha entre 18 unidades e quatro feitiços. Todas as cartas estão liberadas. O custo roxo é de batalha, sem desconto de moedas. Selecione um espaço ou toque na carta para incluí-la. Com sete cartas, escolha qual substituir. Toque em uma carta do deck para removê-la. A ordem e os espaços vazios ficam no SQLite do jogador.
