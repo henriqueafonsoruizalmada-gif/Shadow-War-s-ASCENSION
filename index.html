@@ -1,0 +1,11 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panteão • Kaybrion</title>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3"/></symbol>
+<symbol id="star" viewBox="0 0 40 40"><path d="M20 1l4 15 15 4-15 4-4 15-4-15-15-4 15-4Z" fill="currentColor"/><path d="M9 9l11 3 11-3-3 11 3 11-11-3-11 3 3-11Z"/></symbol></defs></svg>
+<header><svg><use href="#star"/></svg>Panteão<svg><use href="#star"/></svg></header>
+<button id="full" title="Tela cheia"><svg><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+<main><div id="floor"></div><canvas></canvas><div id="empty"><svg><use href="#lock"/></svg></div></main>
+<aside><button title="Aproximar" id="plus">+</button><button title="Afastar" id="minus">−</button><button title="Restaurar visão" id="reset"><svg><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg></button><button id="aura" title="Aurora boreal" aria-pressed="true"><svg><use href="#star"/></svg></button></aside>
+<footer><div aria-live="polite"><h1>Kaybrion</h1><p>Deus do Espaço e do Tempo</p></div><nav><button id="prev" title="Anterior"><svg><path d="M16 3 7 12l9 9"/></svg></button><section></section><button id="next" title="Próximo"><svg><path d="M8 3l9 9-9 9"/></svg></button></nav></footer>
+<script type=module src="/main.js"></script></body></html>

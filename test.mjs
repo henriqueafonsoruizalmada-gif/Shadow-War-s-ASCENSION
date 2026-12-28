@@ -1,0 +1,13 @@
+import {chromium} from 'playwright'
+const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+const p=await b.newPage({viewport:{width:960,height:640}})
+p.on('pageerror',console.error)
+await p.goto('http://127.0.0.1:5173')
+await p.waitForTimeout(2200)
+await p.screenshot({path:'/tmp/test.jpg'})
+await p.mouse.move(480,300);await p.mouse.down();await p.mouse.move(670,300);await p.mouse.up()
+for(let id of ['plus','reset','next','prev','aura'])await p.click('#'+id,{timeout:2500})
+await p.setViewportSize({width:390,height:844})
+await p.waitForTimeout(400)
+await p.screenshot({path:'/tmp/m.jpg'})
+await b.close()
