@@ -1,3 +1,4 @@
+import {hands,coat,galaxy} from './costume.js'
 import '@fontsource/cinzel/latin-500.css'
 import './style.css'
 import * as T from 'three'
@@ -85,17 +86,6 @@ const lower=aim('LeftForeArm','LeftHand',.72,-.19,.68)
 const loose=aim('RightArm','RightForeArm',-.39,-.91,-.1)
 const relaxed=aim('RightForeArm','RightHand',-.13,-.96,.27)
 const hand=bone('LeftHand')
-const anchor=hand.worldToLocal(world(hand).add(vec(.055,-.027,0)))
-for(const [digit,f] of ['Index','Middle','Ring','Pinky'].entries()){
- for(let j=1;j<=3;j++){
-  const curl=angles(0,0,-[0,1.02,2.12,2.74][j]-digit*.045)
-  pose('LeftHand'+f+j,curl)
-  pose('RightHand'+f+j,angles(0,0,j*.18+digit*.05))
- }
-}
-pose('LeftHandThumb1',angles(.2,-.48,-.82))
-pose('LeftHandThumb2',angles(.2,-.94,-.45))
-pose('LeftHandThumb3',angles(.2,-1.35,.06))
 pose('LeftArm',upper)
 pose('LeftForeArm',lower.multiply(angles(.87,0,0)))
 pose('LeftHand',angles(Math.PI/2,-.77,0))
@@ -109,6 +99,8 @@ function idle(ms){
  arm.quaternion.copy(shoulderBase).multiply(angles(.028*breath,0,.017*breath))
  elbow.quaternion.copy(elbowBase).multiply(angles(0,0,.045*Math.sin(ms*.00155-.6)))
 }
+hands(scene,hand,bone('RightHand'))
+coat(scene)
 const mat=body.material
 mat.flatShading=true
 mat.normalMap=null
@@ -116,12 +108,15 @@ mat.color.setScalar(1)
 mat.roughness=1
 mat.onBeforeCompile=s=>{
  s.vertexShader='varying vec3 localPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlocalPos=position;')
- s.fragmentShader='varying vec3 localPos;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ s.fragmentShader=galaxy+'varying vec3 localPos;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  vec3 c=diffuseColor.rgb;
- vec3 q=floor(localPos*340.);
- float star=fract(sin(dot(q,vec3(12.9898,78.233,41.3)))*43758.5453);
- if(localPos.y<.79 && localPos.y>.31 && c.b>1.45*c.r && c.b>.018){
- diffuseColor.rgb=c*vec3(1.1,1.15,1.55)+vec3(.003,.008,.055)+step(.984,star)*vec3(.35,.55,1.);
+ float x=abs(localPos.x),y=localPos.y;
+ if(x>.322)discard;
+ bool panel=y>.293 && y<.53 && c.b>c.r*1.55 && c.b>.025;
+ bool tunic=y>.516 && y<.768 && x<.226 && (x<.094 || y>.657) && (y<.741 || c.b>c.r*1.28);
+ if(panel || tunic){
+   diffuseColor.rgb=galaxy(localPos)*(.5+min(1.,c.b*4.));
+   if(x<.0014 && y>.53) diffuseColor.rgb*=.24;
  }`)
 }
 function glowTexture(){
@@ -132,11 +127,11 @@ function glowTexture(){
  return new T.CanvasTexture(c)
 }
 const glow=glowTexture(),staff=new T.Group()
-staff.position.copy(hand.localToWorld(anchor));staff.position.y=0;scene.add(staff);hand.attach(staff)
+staff.position.copy(world(hand).add(vec(.052,0,.034)));staff.position.y=0;scene.add(staff);hand.attach(staff)
 const blue=new T.MeshStandardMaterial({color:0x1554bf,emissive:0x051e65,metalness:.45,roughness:.28,flatShading:true})
 blue.onBeforeCompile=s=>{
  s.vertexShader='varying vec3 point;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npoint=position;')
- s.fragmentShader='varying vec3 point;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ s.fragmentShader=galaxy+'varying vec3 point;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  float cloud=sin(point.y*64.+point.x*122.+sin(point.y*108.+point.z*110.));
  float spark=fract(sin(dot(floor(point*510.),vec3(33.23,78.23,17.8)))*31732.1);
  diffuseColor.rgb=vec3(.002,.009,.1)+vec3(.01,.16,.75)*pow(.5+.5*cloud,4.)+step(.976,spark)*vec3(.5,.8,1.);
@@ -225,4 +220,4 @@ renderer.render(scene,camera)
 const size=canvas.height*.25
 portrait.getContext('2d').drawImage(canvas,(canvas.width-size)/2,canvas.height*.055,size,size,0,0,180,180)
 slots[0].style.background='url('+portrait.toDataURL()+') center/cover,radial-gradient(#7adfff,#21347b,#030e23)'
-renderer.setAnimationLoop(ms=>{if(!index){idle(ms);time.value=ms*.001;aurora.rotation.y=ms*.00029;renderer.render(scene,camera)}})
+renderer.setAnimationLoop(ms=>{if(!index){idle(ms);time.value=ms*.0005;aurora.rotation.y=ms*.000145;renderer.render(scene,camera)}})

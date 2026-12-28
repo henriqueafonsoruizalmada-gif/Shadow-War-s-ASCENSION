@@ -12,4 +12,5 @@ for(let id of ['plus','reset','next','prev','aura'])await p.click('#'+id,{timeou
 await p.setViewportSize({width:390,height:844})
 await p.waitForTimeout(400)
 await p.screenshot({path:'/tmp/m.jpg'})
+await p.setViewportSize({width:1280,height:960});for(let i=0;i<4;i++)await p.click("#plus");await p.waitForTimeout(400);await p.screenshot({path:"/tmp/grip.png",clip:{x:1020,y:110,width:260,height:330}})
 await b.close()
