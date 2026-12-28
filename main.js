@@ -61,19 +61,54 @@ const aurora=new T.Group()
 scene.add(aurora)
 $('#aura').onclick=e=>e.currentTarget.setAttribute('aria-pressed',aurora.visible=!aurora.visible)
 const {scene:model}=await new GLTFLoader().loadAsync('./k.glb')
-const body=model.children[0].isMesh?model.children[0]:model.children[0].children[0]
+let body
+model.traverse(o=>{if(o.isSkinnedMesh)body=o})
+model.scale.setScalar(1/.9806)
 scene.add(model)
-const geo=body.geometry,pos=geo.attributes.position
-// Bend the arms around the shoulders and curl the staff hand.
-for(let i=0;i<pos.count;i++){
- let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),u=Math.abs(x)
- if(y<.65||y>.79||u<.088)continue
- const angle=T.MathUtils.smoothstep(u,.088,.15)*(x>0?.64:1.29)
- if(x>0&&u>.37){y-=Math.max(0,u-.395)*.75;u=.37+(u-.37)*.59}
- const a=u-.107,b=y-.725
- pos.setXYZ(i,Math.sign(x)*(.107+a*Math.cos(angle)+b*Math.sin(angle)),.725-a*Math.sin(angle)+b*Math.cos(angle),z)
+model.updateMatrixWorld(true)
+const bone=name=>body.skeleton.getBoneByName('mixamorig'+name)
+const vec=(...args)=>new T.Vector3(...args)
+const world=o=>o.getWorldPosition(vec())
+// Apply absolute offsets from the T pose, independently of bone-local axes.
+const rest=new Map(body.skeleton.bones.map(b=>[b,b.getWorldQuaternion(new T.Quaternion())]))
+function pose(name,rotation){
+ const b=bone(name)
+ b.quaternion.copy(b.parent.getWorldQuaternion(new T.Quaternion()).invert()).multiply(rotation).multiply(rest.get(b))
 }
-geo.computeVertexNormals()
+function aim(name,end,x,y,z){
+ const axis=world(bone(end)).sub(world(bone(name))).normalize()
+ return new T.Quaternion().setFromUnitVectors(axis,vec(x,y,z).normalize())
+}
+const angles=(x,y,z)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'ZYX'))
+const upper=aim('LeftArm','LeftForeArm',.5,-.86,-.09)
+const lower=aim('LeftForeArm','LeftHand',.72,-.19,.68)
+const loose=aim('RightArm','RightForeArm',-.39,-.91,-.1)
+const relaxed=aim('RightForeArm','RightHand',-.13,-.96,.27)
+const hand=bone('LeftHand')
+const anchor=hand.worldToLocal(world(hand).add(vec(.055,-.027,0)))
+for(const [digit,f] of ['Index','Middle','Ring','Pinky'].entries()){
+ for(let j=1;j<=3;j++){
+  const curl=angles(0,0,-[0,1.02,2.12,2.74][j]-digit*.045)
+  pose('LeftHand'+f+j,curl)
+  pose('RightHand'+f+j,angles(0,0,j*.18+digit*.05))
+ }
+}
+pose('LeftHandThumb1',angles(.2,-.48,-.82))
+pose('LeftHandThumb2',angles(.2,-.94,-.45))
+pose('LeftHandThumb3',angles(.2,-1.35,.06))
+pose('LeftArm',upper)
+pose('LeftForeArm',lower.multiply(angles(.87,0,0)))
+pose('LeftHand',angles(Math.PI/2,-.77,0))
+pose('RightArm',loose)
+pose('RightForeArm',relaxed)
+pose('RightHand',angles(.18,.22,1.48))
+const arm=bone('RightArm'),elbow=bone('RightForeArm')
+const shoulderBase=arm.quaternion.clone(),elbowBase=elbow.quaternion.clone()
+function idle(ms){
+ const breath=Math.sin(ms*.00155)
+ arm.quaternion.copy(shoulderBase).multiply(angles(.028*breath,0,.017*breath))
+ elbow.quaternion.copy(elbowBase).multiply(angles(0,0,.045*Math.sin(ms*.00155-.6)))
+}
 const mat=body.material
 mat.flatShading=true
 mat.normalMap=null
@@ -97,7 +132,7 @@ function glowTexture(){
  return new T.CanvasTexture(c)
 }
 const glow=glowTexture(),staff=new T.Group()
-staff.position.set(.325,0,.009);scene.add(staff)
+staff.position.copy(hand.localToWorld(anchor));staff.position.y=0;scene.add(staff);hand.attach(staff)
 const blue=new T.MeshStandardMaterial({color:0x1554bf,emissive:0x051e65,metalness:.45,roughness:.28,flatShading:true})
 blue.onBeforeCompile=s=>{
  s.vertexShader='varying vec3 point;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npoint=position;')
@@ -115,13 +150,6 @@ function part(g,y,m=blue){
 for(const [r,h,y] of [[.013,.77,.405],[.022,.046,.034],[.017,.03,.071],[.017,.035,.763],[.023,.034,.794]])part(new T.CylinderGeometry(r,r,h,10),y)
 part(new T.TorusGeometry(.077,.016,4,8),.89).rotation.z=Math.PI/8
 part(new T.OctahedronGeometry(.026),.89,new T.MeshBasicMaterial({color:0xdcffff})).scale.y=1.9
-// Segmented knuckles wrap the front of the shaft.
-for(let i=0;i<4;i++){
- const finger=new T.Mesh(new T.CapsuleGeometry(.0065,.015,2,6),new T.MeshStandardMaterial({color:0xdbc8dc,flatShading:true}))
- finger.rotation.z=1.4
- finger.position.set(-.003,.568-i*.011,.015)
- staff.add(finger)
-}
 const halo=new T.Sprite(new T.SpriteMaterial({map:glow,color:0x37baff,blending:T.AdditiveBlending,depthWrite:false}))
 halo.position.y=.89;halo.scale.setScalar(.26);staff.add(halo)
 // Two soft ribbons confined to a radius smaller than the staff offset.
@@ -153,4 +181,4 @@ renderer.render(scene,camera)
 const size=canvas.height*.25
 portrait.getContext('2d').drawImage(canvas,(canvas.width-size)/2,canvas.height*.055,size,size,0,0,180,180)
 slots[0].style.background='url('+portrait.toDataURL()+') center/cover,radial-gradient(#7adfff,#21347b,#030e23)'
-renderer.setAnimationLoop(ms=>{if(!index){aurora.rotation.y=ms*.00029;renderer.render(scene,camera)}})
+renderer.setAnimationLoop(ms=>{if(!index){idle(ms);aurora.rotation.y=ms*.00029;renderer.render(scene,camera)}})
